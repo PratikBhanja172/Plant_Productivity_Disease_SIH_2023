@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Crop Advisory</title>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #d0f0c0, #a8d5a8);
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; margin: 0;
+    }
+    .container {
+      background: white; padding: 30px 40px; border-radius: 15px;
+      width: 100%; max-width: 400px; box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+    h2 { text-align: center; margin-bottom: 20px; color: #1b5e20; }
+    label { display: block; margin-top: 15px; font-weight: 600; }
+    input { width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px; border: 2px solid #a8d5a8; }
+    button {
+      margin-top: 20px; width: 100%; padding: 12px;
+      background-color: #388e3c; color: white; border: none; border-radius: 30px;
+      font-weight: bold; cursor: pointer;
+    }
+    button:hover { background-color: #2e7d32; }
+    .link { text-align: center; margin-top: 15px; }
+    .link a { color: #388e3c; text-decoration: none; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Login</h2>
+    <form id="loginForm">
+      <label>Mobile Number *</label>
+      <input type="text" id="mobile" required placeholder="+91XXXXXXXXXX">
+      <label>Password *</label>
+      <input type="password" id="password" required>
+      <button type="submit">login</button>
+    </form>
+    <div class="link">Don’t have an account? <a href="signup.html">Signup</a></div>
+  </div>
+
+  <script>
+    async function postJSON(url, data) {
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error((await res.json()).message);
+      return res.json();
+    }
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const data = {
+        mobile: document.getElementById("mobile").value.trim(),
+        password: document.getElementById("password").value.trim()
+      };
+      try {
+        const res = await postJSON("http://localhost:5000/api/login", data);
+        alert(res.message);
+        localStorage.setItem("token", res.token);
+        window.location.href = "dashboard.html";
+      } catch (e) { alert("Login failed: " + e.message); }
+    };
+  </script>
+</body>
+</html>

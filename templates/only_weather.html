@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Weather Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to the top */
+            background: linear-gradient(135deg, #87CEEB, #ADD8E6, #B0E0E6); /* Sky blue gradient */
+            background-size: cover;
+            color: #333;
+            box-sizing: border-box;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+
+        .dashboard-container {
+            display: grid;
+            gap: 15px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            max-width: 1200px;
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1); /* Slightly translucent background for the whole dashboard */
+            backdrop-filter: blur(5px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        /* Base style for all weather cards */
+        .weather-card {
+            background: rgba(255, 255, 255, 0.2); /* Translucent white for glass effect */
+            backdrop-filter: blur(10px); /* Glassy blur */
+            border: 1px solid rgba(255, 255, 255, 0.3); /* Light border */
+            border-radius: 15px;
+            padding: 15px 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: #2c3e50; /* Dark text for readability */
+            position: relative;
+        }
+
+        .weather-card h2, .weather-card p {
+            margin: 0;
+            padding: 0;
+        }
+
+        .weather-card .label {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .weather-card .main-temp {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: #1a4a75; /* Darker blue */
+        }
+
+        .weather-card .description {
+            font-size: 1.1em;
+            font-weight: 400;
+            color: #34495e;
+            margin-top: 5px;
+        }
+
+        .weather-card .icon {
+            width: 70px;
+            height: 70px;
+            align-self: flex-end; /* Align icon to bottom right/center */
+            margin-top: -10px; /* Overlap slightly for visual effect */
+        }
+
+        /* Specific card layouts */
+
+        /* Main Day Card (e.g., Monday, April 19) */
+        .main-day-card {
+            grid-column: span 2; /* Spans two columns on larger screens */
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: auto auto auto;
+            align-items: start;
+        }
+        .main-day-card .date-info { grid-area: 1 / 1 / 2 / 1; font-size: 1em; color: #555;}
+        .main-day-card .day-name { grid-area: 1 / 1 / 2 / 2; font-size: 1em; font-weight: 700; color: #1a4a75; text-align: left; margin-top: -13px; }
+        .main-day-card .current-temp { grid-area: 2 / 1 / 3 / 2; font-size: 4em; font-weight: 700; color: #1a4a75; text-align: left;}
+        .main-day-card .current-desc { grid-area: 3 / 1 / 4 / 2; font-size: 1.2em; color: #34495e; text-align: left;}
+        .main-day-card .current-icon {
+            grid-area: 2 / 2 / 4 / 3;
+            width: 120px;
+            height: 120px;
+            justify-self: end;
+            align-self: center;
+            margin-top: -30px;
+            margin-right: -10px;
+        }
+        .main-day-card .uv-wind-pressure {
+            grid-area: 1 / 2 / 2 / 3;
+            justify-self: end;
+            text-align: right;
+            font-size: 0.8em;
+            color: #555;
+            line-height: 1.4;
+        }
+        .main-day-card .sunrise-sunset {
+            grid-area: 3 / 1 / 4 / 3; /* spans across both columns */
+            margin-top: 20px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.9em;
+            color: #34495e;
+            text-align: center;
+        }
+        .main-day-card .sunrise-sunset div { display: flex; align-items: center; }
+        .main-day-card .sunrise-sunset img { width: 20px; height: 20px; margin-right: 5px; }
+
+
+        /* Hourly Forecasts (Today/Tomorrow) */
+        .hourly-forecast-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+        .hourly-forecast-card .time {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .hourly-forecast-card .temp-high {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #1a4a75;
+        }
+        .hourly-forecast-card .temp-low {
+            font-size: 1em;
+            color: #34495e;
+        }
+
+        /* Today / Tomorrow Summary Cards */
+        .summary-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            grid-column: span 1;
+        }
+        .summary-card .label { font-size: 1.1em; font-weight: 700; color: #1a4a75; margin-bottom: 10px;}
+        .summary-card .temp-main { font-size: 2.5em; font-weight: 700; color: #1a4a75;}
+        .summary-card .temp-secondary { font-size: 1.2em; color: #34495e;}
+        .summary-card .description { font-size: 1em; margin-top: 5px;}
+        .summary-card .icon { width: 80px; height: 80px; margin-top: -15px; margin-bottom: -10px;}
+
+        /* Morning/Afternoon/Evening Cards */
+        .part-of-day-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .part-of-day-card .label { font-size: 1.1em; font-weight: 700; color: #1a4a75; margin-bottom: 10px;}
+        .part-of-day-card .temp-main { font-size: 2.5em; font-weight: 700; color: #1a4a75;}
+        .part-of-day-card .temp-secondary { font-size: 1.2em; color: #34495e;}
+        .part-of-day-card .description { font-size: 1em; margin-top: 5px;}
+        .part-of-day-card .icon { width: 80px; height: 80px; margin-top: -15px; margin-bottom: -10px;}
+
+        /* Small hourly forecast strip */
+        .small-hourly-strip {
+            grid-column: span full-width; /* Adjust this for responsive layout */
+            display: flex;
+            overflow-x: auto; /* Enable horizontal scrolling */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            padding: 10px 0;
+            gap: 10px;
+        }
+        .small-hourly-strip::-webkit-scrollbar {
+            height: 5px;
+        }
+        .small-hourly-strip::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+        .small-hourly-strip .hourly-item {
+            flex: 0 0 auto; /* Prevent items from shrinking */
+            width: 80px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            border-radius: 10px;
+            padding: 10px 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .small-hourly-strip .hourly-item p { margin: 2px 0; font-size: 0.9em; }
+        .small-hourly-strip .hourly-item .temp { font-weight: 700; color: #1a4a75; }
+        .small-hourly-strip .hourly-item .icon { width: 40px; height: 40px; margin: 0 auto; display: block;}
+
+
+        /* 7-day forecast strip at the bottom */
+        .seven-day-forecast {
+            grid-column: 1 / -1; /* Spans all columns */
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 10px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            flex-wrap: wrap; /* Allow items to wrap on smaller screens */
+            gap: 10px; /* Space between daily items */
+        }
+        .seven-day-forecast .daily-item {
+            flex: 1 1 calc(14% - 10px); /* Approximately 7 items per row with gap */
+            min-width: 90px; /* Minimum width for each item */
+            text-align: center;
+            padding: 5px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .seven-day-forecast .daily-item .day-name {
+            font-size: 0.9em;
+            font-weight: 700;
+            color: #1a4a75;
+            margin-bottom: 5px;
+        }
+        .seven-day-forecast .daily-item .icon {
+            width: 50px;
+            height: 50px;
+            margin: -5px 0;
+        }
+        .seven-day-forecast .daily-item .temp-high {
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #1a4a75;
+            margin-top: 5px;
+        }
+        .seven-day-forecast .daily-item .temp-low {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: repeat(4, 1fr); /* 4 columns on medium screens */
+            }
+            .main-day-card {
+                grid-column: span 2;
+            }
+            .summary-card:nth-of-type(1) { grid-column: span 1; }
+            .summary-card:nth-of-type(2) { grid-column: span 1; }
+            .small-hourly-strip {
+                grid-column: span 4;
+            }
+            .part-of-day-card {
+                 grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .dashboard-container {
+                grid-template-columns: 1fr; /* Single column on small screens */
+            }
+            .main-day-card {
+                grid-template-columns: 1fr; /* Single column layout for main card */
+                grid-template-rows: auto;
+                padding-bottom: 20px;
+            }
+            .main-day-card .day-name, .main-day-card .date-info { text-align: center; grid-area: auto; }
+            .main-day-card .current-temp, .main-day-card .current-desc { text-align: center; grid-area: auto; }
+            .main-day-card .current-icon { justify-self: center; align-self: center; margin-top: 10px; margin-bottom: 10px; grid-area: auto;}
+            .main-day-card .uv-wind-pressure { text-align: center; grid-area: auto;}
+            .main-day-card .sunrise-sunset { flex-direction: column; align-items: center; border-top: none; padding-top: 0; }
+            .main-day-card .sunrise-sunset div { margin-bottom: 10px; }
+
+            .small-hourly-strip {
+                grid-column: span 1;
+            }
+            .seven-day-forecast .daily-item {
+                 flex: 1 1 calc(33% - 10px); /* 3 items per row on very small screens */
+            }
+        }
+
+        .loading-shimmer {
+            background-color: #e0e0e0;
+            background: linear-gradient(to right, #f0f0f0 8%, #e0e0e0 18%, #f0f0f0 33%);
+            background-size: 1000px 100%;
+            animation: shimmer 1.5s infinite linear;
+            border-radius: 5px;
+            height: 1.2em; /* Default height for text shimmer */
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .loading-shimmer.temp { height: 3em; width: 70%; margin: 10px auto; }
+        .loading-shimmer.icon { height: 70px; width: 70px; border-radius: 50%; margin: 0 auto; }
+        .loading-shimmer.small-icon { height: 40px; width: 40px; border-radius: 50%; margin: 0 auto; }
+        .loading-shimmer.day { height: 1.5em; width: 60%; }
+        .loading-shimmer.data-point { height: 1em; width: 40%; margin: 0 auto 5px; }
+
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        .error-message {
+            color: #d9534f;
+            font-weight: bold;
+            text-align: center;
+            grid-column: 1 / -1; /* Span full width */
+            padding: 20px;
+            background: rgba(255, 200, 200, 0.7);
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container" id="weatherDashboard">
+    <div class="weather-card main-day-card">
+        <h2 class="day-name" id="main-day-name"><div class="loading-shimmer day"></div></h2>
+        <p class="date-info" id="main-date-info"><div class="loading-shimmer data-point"></div></p>
+        <div class="uv-wind-pressure">
+            <p>UV Index: <span id="uv-index"><div class="loading-shimmer data-point" style="width:50px"></div></span></p>
+            <p>Wind: <span id="wind-speed"><div class="loading-shimmer data-point" style="width:60px"></div></span></p>
+            <p>Pressure: <span id="pressure"><div class="loading-shimmer data-point" style="width:70px"></div></span></p>
+            <p>Humidity: <span id="humidity"><div class="loading-shimmer data-point" style="width:55px"></div></span></p>
+        </div>
+        <p class="current-temp" id="main-current-temp"><div class="loading-shimmer temp"></div></p>
+        <p class="current-desc" id="main-current-desc"><div class="loading-shimmer"></div></p>
+        <img class="current-icon" id="main-current-icon" src="" alt="Weather Icon" style="display:none;">
+        <div class="sunrise-sunset">
+            <div><img src="https://openweathermap.org/img/wn/01d@2x.png" alt="Sunrise"> Sunrise: <span id="sunrise-time"><div class="loading-shimmer data-point"></div></span></div>
+            <div><img src="https://openweathermap.org/img/wn/01n@2x.png" alt="Sunset"> Sunset: <span id="sunset-time"><div class="loading-shimmer data-point"></div></span></div>
+        </div>
+    </div>
+
+    <div class="weather-card summary-card">
+        <p class="label">TODAY</p>
+        <img class="icon" id="today-summary-icon" src="" alt="Weather Icon" style="display:none;">
+        <p class="temp-main" id="today-summary-temp-high"><div class="loading-shimmer temp" style="height:2em; width:80%;"></div></p>
+        <p class="temp-secondary" id="today-summary-temp-low"><div class="loading-shimmer"></div></p>
+        <p class="description" id="today-summary-desc"><div class="loading-shimmer"></div></p>
+    </div>
+
+    <div class="weather-card summary-card">
+        <p class="label">TOMORROW</p>
+        <img class="icon" id="tomorrow-summary-icon" src="" alt="Weather Icon" style="display:none;">
+        <p class="temp-main" id="tomorrow-summary-temp-high"><div class="loading-shimmer temp" style="height:2em; width:80%;"></div></p>
+        <p class="temp-secondary" id="tomorrow-summary-temp-low"><div class="loading-shimmer"></div></p>
+        <p class="description" id="tomorrow-summary-desc"><div class="loading-shimmer"></div></p>
+    </div>
+
+    <div class="small-hourly-strip" id="small-hourly-forecast">
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+         <div class="hourly-item"><p>--</p><img class="icon" src="" style="display:none;"/><p class="temp">--°C</p></div>
+    </div>
+
+    <div class="weather-card part-of-day-card">
+        <p class="label">MORNING</p>
+        <img class="icon" id="morning-icon" src="" alt="Weather Icon" style="display:none;">
+        <p class="temp-main" id="morning-temp"><div class="loading-shimmer temp" style="height:2em; width:80%;"></div></p>
+        <p class="description" id="morning-desc"><div class="loading-shimmer"></div></p>
+    </div>
+
+    <div class="weather-card part-of-day-card">
+        <p class="label">AFTERNOON</p>
+        <img class="icon" id="afternoon-icon" src="" alt="Weather Icon" style="display:none;">
+        <p class="temp-main" id="afternoon-temp"><div class="loading-shimmer temp" style="height:2em; width:80%;"></div></p>
+        <p class="description" id="afternoon-desc"><div class="loading-shimmer"></div></p>
+    </div>
+
+    <div class="weather-card part-of-day-card">
+        <p class="label">EVENING</p>
+        <img class="icon" id="evening-icon" src="" alt="Weather Icon" style="display:none;">
+        <p class="temp-main" id="evening-temp"><div class="loading-shimmer temp" style="height:2em; width:80%;"></div></p>
+        <p class="description" id="evening-desc"><div class="loading-shimmer"></div></p>
+    </div>
+
+    <div class="weather-card" style="visibility:hidden; display:none;"></div>
+
+
+    <div class="seven-day-forecast" id="seven-day-forecast">
+        <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+         <div class="daily-item">
+            <p class="day-name"><div class="loading-shimmer data-point" style="width:70%;"></div></p>
+            <img class="icon loading-shimmer small-icon" src="" style="display:none;"/>
+            <p class="temp-high"><div class="loading-shimmer data-point" style="width:50%;"></div></p>
+            <p class="temp-low"><div class="loading-shimmer data-point" style="width:40%;"></div></p>
+        </div>
+    </div>
+
+    <div class="error-message" id="error-message" style="display:none;"></div>
+
+</div>
+
+<script>
+    const API_KEY = '82d2be015febd1acfba0072e02330a4a'; // Your OpenWeatherMap API Key
+    const CITY_NAME = 'New York'; // Default city, you can add an input field later
+
+    // --- Utility Functions ---
+    function getDayName(date) {
+        const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+        return days[date.getDay()];
+    }
+
+    function getFullDayName(date) {
+        const options = { weekday: 'long' };
+        return date.toLocaleDateString('en-US', options).toUpperCase();
+    }
+
+    function getFormattedDate(date) {
+        const options = { month: 'long', day: 'numeric' };
+        return date.toLocaleDateString('en-US', options);
+    }
+
+    function getTime(timestamp) {
+        const date = new Date(timestamp * 1000);
+        const options = { hour: '2-digit', minute: '2-digit', hour12: true };
+        return date.toLocaleTimeString('en-US', options);
+    }
+
+    function capitalizeFirstLetter(string) {
+        return string.charAt(0).toUpperCase() + string.slice(1);
+    }
+
+    function showElement(elementId, display = 'block') {
+        const element = document.getElementById(elementId);
+        if (element) element.style.display = display;
+    }
+
+    function hideElement(elementId) {
+        const element = document.getElementById(elementId);
+        if (element) element.style.display = 'none';
+    }
+
+    function removeShimmers(parentSelector) {
+        const parent = document.querySelector(parentSelector);
+        if (parent) {
+            parent.querySelectorAll('.loading-shimmer').forEach(shimmer => shimmer.remove());
+        }
+    }
+
+    function displayError(message) {
+        const errorElement = document.getElementById('error-message');
+        if (errorElement) {
+            errorElement.textContent = `Error: ${message}`;
+            errorElement.style.display = 'block';
+            document.getElementById('weatherDashboard').querySelectorAll('.weather-card').forEach(card => card.style.opacity = 0.5); // Dim other cards
+        }
+        // Remove shimmers if an error occurs
+        document.querySelectorAll('.loading-shimmer').forEach(shimmer => shimmer.remove());
+    }
+
+    // --- Fetch Data ---
+    async function fetchWeatherData() {
+        try {
+            const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?q=${CITY_NAME}&appid=${API_KEY}&units=metric`;
+            const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${CITY_NAME}&appid=${API_KEY}&units=metric`;
+
+            const [currentResponse, forecastResponse] = await Promise.all([
+                fetch(currentWeatherUrl),
+                fetch(forecastUrl)
+            ]);
+
+            if (!currentResponse.ok) {
+                const errorData = await currentResponse.json();
+                throw new Error(`Current weather API error: ${errorData.message || currentResponse.statusText}`);
+            }
+            if (!forecastResponse.ok) {
+                const errorData = await forecastResponse.json();
+                throw new Error(`Forecast API error: ${errorData.message || forecastResponse.statusText}`);
+            }
+
+            const currentData = await currentResponse.json();
+            const forecastData = await forecastResponse.json();
+
+            updateMainCard(currentData);
+            updateSummaryCards(forecastData);
+            updateSmallHourlyStrip(forecastData);
+            updatePartOfDayCards(forecastData);
+            updateSevenDayForecast(forecastData);
+
+            // Remove all shimmers after data is loaded
+            document.querySelectorAll('.loading-shimmer').forEach(shimmer => shimmer.remove());
+            document.querySelectorAll('.weather-card img').forEach(img => img.style.display = 'block'); // Show all icons
+            document.getElementById('error-message').style.display = 'none'; // Hide error if successful
+
+        } catch (error) {
+            console.error('Failed to fetch weather data:', error);
+            displayError(error.message);
+        }
+    }
+
+    // --- Update UI Functions ---
+    function updateMainCard(data) {
+        const now = new Date();
+        document.getElementById('main-day-name').textContent = getFullDayName(now);
+        document.getElementById('main-date-info').textContent = getFormattedDate(now);
+        document.getElementById('main-current-temp').textContent = `${Math.round(data.main.temp)}°C`;
+        document.getElementById('main-current-desc').textContent = capitalizeFirstLetter(data.weather[0].description);
+        document.getElementById('main-current-icon').src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+        document.getElementById('uv-index').textContent = 'N/A'; // OpenWeatherMap Free API does not provide UV Index directly
+        document.getElementById('wind-speed').textContent = `${Math.round(data.wind.speed * 3.6)} km/h`; // m/s to km/h
+        document.getElementById('pressure').textContent = `${data.main.pressure} hPa`;
+        document.getElementById('humidity').textContent = `${data.main.humidity}%`;
+        document.getElementById('sunrise-time').textContent = getTime(data.sys.sunrise);
+        document.getElementById('sunset-time').textContent = getTime(data.sys.sunset);
+
+        removeShimmers('.main-day-card');
+        showElement('main-current-icon', 'block');
+    }
+
+    function updateSummaryCards(forecastData) {
+        const todayForecast = forecastData.list.filter(item => {
+            const itemDate = new Date(item.dt_txt);
+            const now = new Date();
+            return itemDate.getDate() === now.getDate() && itemDate.getMonth() === now.getMonth();
+        });
+
+        const tomorrowForecast = forecastData.list.filter(item => {
+            const itemDate = new Date(item.dt_txt);
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            return itemDate.getDate() === tomorrow.getDate() && itemDate.getMonth() === tomorrow.getMonth();
+        });
+
+        // Today Summary
+        if (todayForecast.length > 0) {
+            const temps = todayForecast.map(item => item.main.temp);
+            const maxTemp = Math.round(Math.max(...temps));
+            const minTemp = Math.round(Math.min(...temps));
+
+            document.getElementById('today-summary-temp-high').textContent = `${maxTemp}°C`;
+            document.getElementById('today-summary-temp-low').textContent = `${minTemp}°C`;
+            document.getElementById('today-summary-desc').textContent = capitalizeFirstLetter(todayForecast[0].weather[0].description);
+            document.getElementById('today-summary-icon').src = `https://openweathermap.org/img/wn/${todayForecast[0].weather[0].icon}@2x.png`;
+            showElement('today-summary-icon', 'block');
+        } else {
+             document.getElementById('today-summary-desc').textContent = 'No data';
+        }
+
+        // Tomorrow Summary
+        if (tomorrowForecast.length > 0) {
+            const temps = tomorrowForecast.map(item => item.main.temp);
+            const maxTemp = Math.round(Math.max(...temps));
+            const minTemp = Math.round(Math.min(...temps));
+
+            document.getElementById('tomorrow-summary-temp-high').textContent = `${maxTemp}°C`;
+            document.getElementById('tomorrow-summary-temp-low').textContent = `${minTemp}°C`;
+            document.getElementById('tomorrow-summary-desc').textContent = capitalizeFirstLetter(tomorrowForecast[0].weather[0].description);
+            document.getElementById('tomorrow-summary-icon').src = `https://openweathermap.org/img/wn/${tomorrowForecast[0].weather[0].icon}@2x.png`;
+            showElement('tomorrow-summary-icon', 'block');
+        } else {
+             document.getElementById('tomorrow-summary-desc').textContent = 'No data';
+        }
+        removeShimmers('.summary-card');
+    }
+
+    function updateSmallHourlyStrip(forecastData) {
+        const hourlyStrip = document.getElementById('small-hourly-forecast');
+        hourlyStrip.innerHTML = ''; // Clear shimmers and old content
+
+        const now = new Date();
+        const next8Hours = forecastData.list.filter(item => {
+            const itemDate = new Date(item.dt_txt);
+            return itemDate >= now && itemDate.getHours() >= now.getHours(); // From current hour onwards
+        }).slice(0, 8); // Take next 8 forecast items (3-hour intervals)
+
+        next8Hours.forEach(item => {
+            const date = new Date(item.dt_txt);
+            const hour = date.getHours();
+            const timeString = hour === 0 ? '12 AM' : (hour > 12 ? `${hour - 12} PM` : `${hour} AM`);
+
+            const hourlyItem = document.createElement('div');
+            hourlyItem.className = 'hourly-item';
+            hourlyItem.innerHTML = `
+                <p>${timeString}</p>
+                <img class="icon" src="https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png" alt="Weather Icon">
+                <p class="temp">${Math.round(item.main.temp)}°C</p>
+            `;
+            hourlyStrip.appendChild(hourlyItem);
+        });
+        if (next8Hours.length === 0) {
+            hourlyStrip.innerHTML = '<p style="text-align:center; width:100%; color:#555;">No hourly forecast available.</p>';
+        }
+    }
+
+    function updatePartOfDayCards(forecastData) {
+        const now = new Date();
+        const currentDayForecast = forecastData.list.filter(item => {
+            const itemDate = new Date(item.dt_txt);
+            return itemDate.getDate() === now.getDate() && itemDate.getMonth() === now.getMonth();
+        });
+
+        const getPartOfDayData = (startHour, endHour) => {
+            const relevantForecasts = currentDayForecast.filter(item => {
+                const hour = new Date(item.dt_txt).getHours();
+                return hour >= startHour && hour < endHour;
+            });
+            if (relevantForecasts.length === 0) return null;
+
+            const temps = relevantForecasts.map(item => item.main.temp);
+            const avgTemp = Math.round(temps.reduce((sum, t) => sum + t, 0) / temps.length);
+            const mainWeather = relevantForecasts[0].weather[0]; // Take first available for description/icon
+
+            return {
+                temp: avgTemp,
+                description: mainWeather.description,
+                icon: mainWeather.icon,
+                lightRain: relevantForecasts.some(item => item.weather[0].main.includes('Rain') && item.weather[0].description.includes('light'))
+            };
+        };
+
+        const morningData = getPartOfDayData(6, 12); // 6 AM to 11 AM
+        const afternoonData = getPartOfDayData(12, 18); // 12 PM to 5 PM
+        const eveningData = getPartOfDayData(18, 24); // 6 PM to 11 PM
+
+        const updateCard = (idPrefix, data) => {
+            if (data) {
+                document.getElementById(`${idPrefix}-temp`).textContent = `${data.temp}°C`;
+                document.getElementById(`${idPrefix}-desc`).textContent = capitalizeFirstLetter(data.description);
+                document.getElementById(`${idPrefix}-icon`).src = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+                showElement(`${idPrefix}-icon`, 'block');
+            } else {
+                 document.getElementById(`${idPrefix}-temp`).textContent = '--°C';
+                 document.getElementById(`${idPrefix}-desc`).textContent = 'No data';
+                 hideElement(`${idPrefix}-icon`);
+            }
+        };
+
+        updateCard('morning', morningData);
+        updateCard('afternoon', afternoonData);
+        updateCard('evening', eveningData);
+        removeShimmers('.part-of-day-card');
+    }
+
+
+    function updateSevenDayForecast(forecastData) {
+        const sevenDayStrip = document.getElementById('seven-day-forecast');
+        sevenDayStrip.innerHTML = ''; // Clear shimmers and old content
+
+        const dailyForecasts = {}; // To store one forecast per day
+
+        forecastData.list.forEach(item => {
+            const date = new Date(item.dt_txt);
+            const dateKey = date.toISOString().split('T')[0]; // YYYY-MM-DD
+            if (!dailyForecasts[dateKey]) {
+                dailyForecasts[dateKey] = {
+                    temps: [],
+                    icons: []
+                };
+            }
+            dailyForecasts[dateKey].temps.push(item.main.temp);
+            // Just take the first icon for the day, or most frequent if needed
+            if (dailyForecasts[dateKey].icons.length === 0 || date.getHours() === 12) { // Prioritize midday icon
+                dailyForecasts[dateKey].icons.push(item.weather[0].icon);
+            }
+        });
+
+        let dayCount = 0;
+        for (const dateKey in dailyForecasts) {
+            if (dayCount >= 7) break; // Display only 7 days
+
+            const dayInfo = dailyForecasts[dateKey];
+            const date = new Date(dateKey); // Create date object from key
+
+            const minTemp = Math.round(Math.min(...dayInfo.temps));
+            const maxTemp = Math.round(Math.max(...dayInfo.temps));
+            const icon = dayInfo.icons[0] || '01d'; // Default icon if none found
+
+            const dailyItem = document.createElement('div');
+            dailyItem.className = 'daily-item';
+            dailyItem.innerHTML = `
+                <p class="day-name">${getDayName(date)}</p>
+                <img class="icon" src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="Weather Icon">
+                <p class="temp-high">${maxTemp}°C</p>
+                <p class="temp-low">${minTemp}°C</p>
+            `;
+            sevenDayStrip.appendChild(dailyItem);
+            dayCount++;
+        }
+    }
+
+
+    // --- Initialize ---
+    document.addEventListener('DOMContentLoaded', fetchWeatherData);
+</script>
+
+</body>
+</html>

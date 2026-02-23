@@ -1,0 +1,522 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Crop Advisory Registration</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #d0f0c0 0%, #a8d5a8 100%);
+      color: #2e7d32;
+    }
+    h1 {
+      text-align: center;
+      color: #1b5e20;
+      margin-bottom: 10px;
+      font-weight: 700;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+    }
+    .header-image {
+      display: block;
+      margin: 0 auto 20px auto;
+      max-width: 150px;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    form {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transition: box-shadow 0.3s ease;
+    }
+    form:hover {
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+    label {
+      display: block;
+      margin-top: 20px;
+      font-weight: 700;
+      font-size: 1.1em;
+      color: #2e7d32;
+    }
+    input[type="text"],
+    input[type="email"],
+    select,
+    input[type="file"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      padding: 12px 15px;
+      margin-top: 8px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 2px solid #a8d5a8;
+      font-size: 1em;
+      transition: border-color 0.3s ease;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    select:focus,
+    input[type="file"]:focus,
+    input[type="time"]:focus,
+    textarea:focus {
+      border-color: #4caf50;
+      outline: none;
+      box-shadow: 0 0 8px #81c784;
+    }
+    .mobile-input-group {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .mobile-input-group select {
+      width: 140px;
+      padding: 12px 10px;
+      border-radius: 8px;
+      border: 2px solid #a8d5a8;
+      background: white url('https://upload.wikimedia.org/wikipedia/commons/9/9e/Arrow-down.svg') no-repeat right 12px center;
+      background-size: 12px;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      font-size: 1em;
+      transition: border-color 0.3s ease;
+    }
+    .mobile-input-group select:focus {
+      border-color: #4caf50;
+      box-shadow: 0 0 8px #81c784;
+      outline: none;
+    }
+    .mobile-input-group input[type="text"] {
+      flex-grow: 1;
+      max-width: none;
+      font-size: 1em;
+      border: 2px solid #a8d5a8;
+      border-radius: 8px;
+      padding: 12px 15px;
+      transition: border-color 0.3s ease;
+    }
+    .mobile-input-group input[type="text"]:focus {
+      border-color: #4caf50;
+      box-shadow: 0 0 8px #81c784;
+      outline: none;
+    }
+    button {
+      margin-top: 25px;
+      background-color: #388e3c;
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1.1em;
+      font-weight: 700;
+      box-shadow: 0 6px 15px rgba(56, 142, 60, 0.5);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    button:hover:not(:disabled) {
+      background-color: #2e7d32;
+      box-shadow: 0 8px 20px rgba(46, 125, 50, 0.7);
+    }
+    button:disabled {
+      background-color: #9e9e9e;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .otp-section {
+      margin-top: 15px;
+    }
+    .inline-flex {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .inline-flex > * {
+      margin-top: 5px;
+    }
+    .availability-list {
+      margin-top: 15px;
+    }
+    .availability-item {
+      background: #c8e6c9;
+      padding: 10px 15px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: #2e7d32;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .availability-item button {
+      background: #d32f2f;
+      padding: 6px 12px;
+      font-size: 13px;
+      border: none;
+      color: white;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+    }
+    .availability-item button:hover {
+      background: #b71c1c;
+    }
+    #map {
+      width: 100%;
+      height: 320px;
+      margin-top: 15px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      border: 2px solid #a8d5a8;
+    }
+    #emailVerifiedMsg, #mobileVerifiedMsg {
+      font-weight: 700;
+      font-size: 1em;
+      margin-left: 8px;
+    }
+    #emailVerifiedMsg {
+      color: #2e7d32;
+    }
+    #mobileVerifiedMsg {
+      color: #2e7d32;
+    }
+    /* Responsive */
+    @media (max-width: 600px) {
+      .mobile-input-group {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .inline-flex {
+        flex-direction: column;
+        gap: 10px;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <img src="https://cdn-icons-png.flaticon.com/512/1995/1995574.png" alt="Crop Advisory" class="header-image" />
+  <h1>Crop Advisory Registration</h1>
+  <form id="registrationForm" enctype="multipart/form-data" novalidate>
+    <label for="full_name">Full Name *</label>
+    <input type="text" id="full_name" name="full_name" placeholder="Your full name" required />
+
+    <label for="email">Email *</label>
+    <input type="email" id="email" name="email" placeholder="example@domain.com" required />
+    <div class="inline-flex otp-section">
+      <button type="button" id="sendEmailOtpBtn">Send Email OTP</button>
+      <input type="text" id="emailOtp" placeholder="Enter Email OTP" style="width: 160px;" />
+      <button type="button" id="verifyEmailOtpBtn">Verify Email OTP</button>
+      <span id="emailVerifiedMsg" style="display:none;">&#10004; Verified</span>
+    </div>
+
+    <label for="mobileFull">Mobile Number with Country Code *</label>
+    <div class="mobile-input-group">
+      <select id="countryCode" name="countryCode" required aria-label="Country Code">
+        <option value="+1">🇺🇸 +1 (USA)</option>
+        <option value="+44">🇬🇧 +44 (UK)</option>
+        <option value="+91" selected>🇮🇳 +91 (India)</option>
+        <option value="+61">🇦🇺 +61 (Australia)</option>
+        <option value="+81">🇯🇵 +81 (Japan)</option>
+        <option value="+49">🇩🇪 +49 (Germany)</option>
+        <option value="+86">🇨🇳 +86 (China)</option>
+        <option value="+33">🇫🇷 +33 (France)</option>
+        <option value="+7">🇷🇺 +7 (Russia)</option>
+        <option value="+27">🇿🇦 +27 (South Africa)</option>
+      </select>
+      <input
+        type="text"
+        id="mobileNumber"
+        name="mobileNumber"
+        pattern="\d{10}"
+        maxlength="10"
+        placeholder="Enter 10 digit number"
+        required
+        aria-label="Mobile Number"
+      />
+    </div>
+    <div class="inline-flex otp-section">
+      <button type="button" id="sendMobileOtpBtn">Send Mobile OTP</button>
+      <input type="text" id="mobileOtp" placeholder="Enter Mobile OTP" style="width: 160px;" />
+      <button type="button" id="verifyMobileOtpBtn">Verify Mobile OTP</button>
+      <span id="mobileVerifiedMsg" style="display:none;">&#10004; Verified</span>
+    </div>
+
+    <label for="specialization">Specialization *</label>
+    <select id="specialization" name="specialization" required>
+      <option value="" disabled selected>-- Select Specialization --</option>
+      <option value="Crop Disease Specialist">Crop Disease Specialist</option>
+      <option value="Sustainable Agriculture">Sustainable Agriculture</option>
+      <option value="Precision Agriculture">Precision Agriculture</option>
+      <option value="Organic Farming">Organic Farming</option>
+    </select>
+
+    <label for="residential_address">Residential Address *</label>
+    <textarea id="residential_address" name="residential_address" rows="3" placeholder="Your full address" required></textarea>
+
+    <label>Locate on Map *</label>
+    <div id="map" role="region" aria-label="Map to select location"></div>
+
+    <label>Availability *</label>
+    <div class="inline-flex" style="gap: 10px; flex-wrap: wrap;">
+      <select id="day_of_week" style="min-width: 140px;" aria-label="Day of Week">
+        <option value="" disabled selected>-- Select Day --</option>
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+        <option value="Saturday">Saturday</option>
+        <option value="Sunday">Sunday</option>
+        <option value="Everyday">Everyday</option>
+      </select>
+      <input type="time" id="start_time" aria-label="Start Time" />
+      <input type="time" id="end_time" aria-label="End Time" />
+      <button type="button" id="addAvailabilityBtn" style="flex-shrink: 0;">Add</button>
+    </div>
+    <div class="availability-list" id="availabilityList" aria-live="polite" aria-atomic="true"></div>
+
+    <label for="qualification_doc">Upload Qualification Document *</label>
+    <input type="file" id="qualification_doc" name="qualification_doc" accept=".pdf,.jpg,.jpeg,.png" required />
+
+    <button type="submit" id="submitBtn">Register</button>
+  </form>
+
+  <script>
+    let emailVerified = false;
+    let mobileVerified = false;
+    let availabilitySlots = [];
+    let latitude = 20.5937; // Default India center
+    let longitude = 78.9629;
+
+    // Initialize Google Map
+    function initMap() {
+      const map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 5,
+        center: { lat: latitude, lng: longitude },
+      });
+
+      let marker = new google.maps.Marker({
+        position: { lat: latitude, lng: longitude },
+        map: map,
+        draggable: true,
+      });
+
+      google.maps.event.addListener(marker, 'dragend', function (event) {
+        latitude = event.latLng.lat();
+        longitude = event.latLng.lng();
+      });
+
+      map.addListener('click', function(event) {
+        marker.setPosition(event.latLng);
+        latitude = event.latLng.lat();
+        longitude = event.latLng.lng();
+      });
+    }
+
+    // Load Google Maps script dynamically
+    function loadGoogleMaps() {
+      const script = document.createElement('script');
+      script.src = "https://maps.googleapis.com/maps/api/js?key=АIzaSyBGCs1b8NQfNnЗNIAomk2iSsW17zFCUwIM&callback=initMap";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+    loadGoogleMaps();
+
+    // Helper: POST JSON
+    async function postJSON(url, data) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || 'Request failed');
+      }
+      return res.json();
+    }
+
+    // Helper: POST FormData (for file upload)
+    async function postFormData(url, formData) {
+      const res = await fetch(url, {
+        method: 'POST',
+        body: formData
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || 'Request failed');
+      }
+      return res.json();
+    }
+
+    // Send Email OTP
+    document.getElementById('sendEmailOtpBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) return alert('Enter email');
+      try {
+        await postJSON('http://localhost:5000/api/send-otp', { type: 'email', contact: email });
+        alert('Email OTP sent');
+      } catch (e) {
+        alert('Failed to send email OTP: ' + e.message);
+      }
+    });
+
+    // Verify Email OTP
+    document.getElementById('verifyEmailOtpBtn').addEventListener('click', async () => {
+      const email = document.getElementById('email').value.trim();
+      const otp = document.getElementById('emailOtp').value.trim();
+      if (!otp) return alert('Enter email OTP');
+      try {
+        await postJSON('http://localhost:5000/api/verify-otp', { type: 'email', contact: email, otp });
+        emailVerified = true;
+        document.getElementById('emailVerifiedMsg').style.display = 'inline';
+        alert('Email verified');
+      } catch (e) {
+        alert('Invalid or expired email OTP: ' + e.message);
+      }
+    });
+
+    // Send Mobile OTP
+    document.getElementById('sendMobileOtpBtn').addEventListener('click', async () => {
+      const countryCode = document.getElementById('countryCode').value;
+      const mobileNumber = document.getElementById('mobileNumber').value.trim();
+      if (!mobileNumber.match(/^\d{10}$/)) {
+        alert('Enter a valid 10-digit mobile number');
+        return;
+      }
+      const fullMobile = countryCode + mobileNumber;
+      try {
+        await postJSON('http://localhost:5000/api/send-otp', { type: 'mobile', contact: fullMobile });
+        alert('Mobile OTP sent');
+      } catch (e) {
+        alert('Failed to send mobile OTP: ' + e.message);
+      }
+    });
+
+    // Verify Mobile OTP
+    document.getElementById('verifyMobileOtpBtn').addEventListener('click', async () => {
+      const countryCode = document.getElementById('countryCode').value;
+      const mobileNumber = document.getElementById('mobileNumber').value.trim();
+      const otp = document.getElementById('mobileOtp').value.trim();
+      if (!otp) return alert('Enter mobile OTP');
+      if (!mobileNumber.match(/^\d{10}$/)) {
+        alert('Enter a valid 10-digit mobile number');
+        return;
+      }
+      const fullMobile = countryCode + mobileNumber;
+      try {
+        await postJSON('http://localhost:5000/api/verify-otp', { type: 'mobile', contact: fullMobile, otp });
+        mobileVerified = true;
+        document.getElementById('mobileVerifiedMsg').style.display = 'inline';
+        alert('Mobile verified');
+      } catch (e) {
+        alert('Invalid or expired mobile OTP: ' + e.message);
+      }
+    });
+
+    // Add availability slot
+    document.getElementById('addAvailabilityBtn').addEventListener('click', () => {
+      const day = document.getElementById('day_of_week').value;
+      const start = document.getElementById('start_time').value;
+      const end = document.getElementById('end_time').value;
+
+      if (!day) return alert('Select a day');
+      if (!start || !end) return alert('Select start and end time');
+      if (start >= end) return alert('Start time must be before end time');
+
+      availabilitySlots.push({ day_of_week: day, start_time: start, end_time: end });
+      renderAvailability();
+      // Reset inputs
+      document.getElementById('day_of_week').value = '';
+      document.getElementById('start_time').value = '';
+      document.getElementById('end_time').value = '';
+    });
+
+    // Render availability slots list
+    function renderAvailability() {
+
+const list = document.getElementById('availabilityList');
+list.innerHTML = '';
+
+availabilitySlots.forEach((slot, index) => {
+  const item = document.createElement('div');
+  item.className = 'availability-item';
+
+  item.innerHTML = `
+    <span>${slot.day_of_week}: ${slot.start_time} - ${slot.end_time}</span>
+    <button type="button" data-index="${index}">Remove</button>
+  `;
+
+  item.querySelector('button').addEventListener('click', () => {
+    availabilitySlots.splice(index, 1);
+    renderAvailability();
+  });
+
+  list.appendChild(item);
+});
+}
+
+// Handle form submission
+document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+e.preventDefault();
+
+if (!emailVerified) return alert('Please verify your Email first');
+if (!mobileVerified) return alert('Please verify your Mobile first');
+if (availabilitySlots.length === 0) return alert('Please add at least one availability slot');
+
+const formData = new FormData();
+formData.append('full_name', document.getElementById('full_name').value.trim());
+formData.append('email', document.getElementById('email').value.trim());
+
+const countryCode = document.getElementById('countryCode').value;
+const mobileNumber = document.getElementById('mobileNumber').value.trim();
+formData.append('mobile', countryCode + mobileNumber);
+
+formData.append('specialization', document.getElementById('specialization').value);
+formData.append('residential_address', document.getElementById('residential_address').value.trim());
+
+formData.append('latitude', latitude);
+formData.append('longitude', longitude);
+
+formData.append('availability', JSON.stringify(availabilitySlots));
+
+const qualificationDoc = document.getElementById('qualification_doc').files[0];
+if (qualificationDoc) {
+  formData.append('qualification_doc', qualificationDoc);
+}
+
+try {
+  const res = await postFormData('http://localhost:5000/api/register', formData);
+  alert('Registration successful: ' + res.message);
+  document.getElementById('registrationForm').reset();
+  emailVerified = false;
+  mobileVerified = false;
+  document.getElementById('emailVerifiedMsg').style.display = 'none';
+  document.getElementById('mobileVerifiedMsg').style.display = 'none';
+  availabilitySlots = [];
+  renderAvailability();
+} catch (e) {
+  alert('Registration failed: ' + e.message);
+}
+});
+</script>
+</body>
+</html>
